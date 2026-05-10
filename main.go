@@ -11,9 +11,9 @@ import (
 )
 
 type Metrics struct {
-	CPU float64 json:"cpu" 
-	Memory float64 json:"memory" 
-	Timestamp string json:"timestamp"
+	CPU       float64 `json:"cpu"`
+	Memory    float64 `json:"memory"`
+	Timestamp string  `json:"timestamp"`
 }
 
 var currentMetrics Metrics //Global variable to store the latest metrics
