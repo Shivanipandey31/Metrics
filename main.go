@@ -40,7 +40,7 @@ func main() {
 }
 
 func connectDB() {
-	connStr := "user=postgres password=7080 dbname=metricsdb sslmode=disable"
+	connStr := "user=postgres password=pwd dbname=metricsdb sslmode=disable"
 	var err error
 
 	// Open database connection
