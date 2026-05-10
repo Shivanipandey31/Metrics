@@ -31,6 +31,7 @@ func main() {
 	go collectMetrics() 
 
 	http.HandleFunc("/metrics" , metricsHandler) // register HTTP handler for /metrics endpoint
+	http.HandleFunc("/history", historyHandler) // register HTTP handler for /history endpoint
 	fmt.Println("Starting server on :8080...")
 	//start HTTP server on port 8080
 	err:= http.ListenAndServe(":8080", nil)
@@ -40,7 +41,7 @@ func main() {
 }
 
 func connectDB() {
-	connStr := "user=postgres password=pwd dbname=metricsdb sslmode=disable"
+	connStr := "user=postgres password=7080 dbname=metricsdb sslmode=disable"
 	var err error
 
 	// Open database connection
@@ -116,4 +117,47 @@ func metricsHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json") //Set response content type to JSON
 
 	json.NewEncoder(w).Encode(currentMetrics) //Encode currentMetrics as JSON and write to response(struct -> JSON)
+}
+
+//API handler for /history endpoint
+func historyHandler(w http.ResponseWriter, r *http.Request) {
+
+	//SQL QUERY
+	rows, err := db.Query("SELECT cpu, memory, timestamp FROM metrics ORDER BY id DESC LIMIT 20")
+	if err != nil {
+		http.Error(w, "Error fetching metrics history", http.StatusInternalServerError)
+		return
+	}
+	//Ensure that the rows are closed after processing to free up database resources
+	defer rows.Close()
+
+	var metricsHistory []Metrics
+	for rows.Next() {
+		var metric Metrics
+		var timestamp time.Time
+
+		// Read row values into variables
+		err := rows.Scan(
+			&metric.CPU,
+			&metric.Memory,
+			&timestamp,
+		)
+
+		if err !=nil {
+			http.Error(w, "Error scanning rows", http.StatusInternalServerError)
+			return
+		}
+
+		metric.Timestamp =timestamp.Format("2006-01-02 15:04:05") 
+
+		// Add metric to slice
+		metricsHistory = append(metricsHistory, metric)
+	}
+
+	// Set JSON header
+	w.Header().Set("Content-Type", "application/json")
+
+	// Return JSON response
+	json.NewEncoder(w).Encode(metricsHistory)
+
 }
