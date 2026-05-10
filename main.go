@@ -5,6 +5,8 @@ import (
     "fmt"
     "time"
 	"net/http"
+	"database/sql"
+    _ "github.com/lib/pq"
 	"sync" //concurrency safe access to shared resources
     "github.com/shirou/gopsutil/v3/cpu"
     "github.com/shirou/gopsutil/v3/mem"
@@ -19,7 +21,12 @@ type Metrics struct {
 var currentMetrics Metrics //Global variable to store the latest metrics
 
 var mu sync.RWMutex //Mutex to protect access to currentMetrics
+var db *sql.DB // Global database connection variable
+
 func main() {
+
+	connectDB() // Connect to the database(postgreSQL)
+
 	//start background goroutine to collect metrics
 	go collectMetrics() 
 
@@ -32,7 +39,26 @@ func main() {
 	}
 }
 
-//Bac
+func connectDB() {
+	connStr := "user=postgres password=7080 dbname=metricsdb sslmode=disable"
+	var err error
+
+	// Open database connection
+	db,err=sql.Open("postgres", connStr)
+	if err!=nil{
+		fmt.Println("Error connecting to database:", err)
+		return
+	}
+
+	err=db.Ping() // Check if the connection is alive
+	if err != nil {
+		fmt.Println("Database connection failed:", err)
+		return
+	}
+	fmt.Println("Connected to PostgreSQL!")
+}
+
+//Background function to collect CPU and memory metrics every 5 seconds
 func collectMetrics() {
 // Create a ticker that sends a signal every 5 seconds
     ticker := time.NewTicker(5 * time.Second) //A ticker sends signals repeatedly at fixed intervals.
@@ -65,6 +91,19 @@ func collectMetrics() {
 		}
 
 		mu.Unlock() //Unlock the mutex after updating currentMetrics
+
+		// Insert metrics into PostgreSQL
+		_, err = db.Exec(
+			"INSERT INTO metrics(cpu, memory, timestamp) VALUES($1, $2, $3)",
+			currentMetrics.CPU,
+			currentMetrics.Memory,
+			currentMetrics.Timestamp,
+		)
+
+		if err != nil {
+			fmt.Println("Error inserting metrics:", err)
+			continue
+		}  
 		fmt.Println("Metrics updated")
 	}
 }
