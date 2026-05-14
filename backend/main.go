@@ -10,6 +10,7 @@ import (
 	"sync" //concurrency safe access to shared resources
     "github.com/shirou/gopsutil/v3/cpu"
     "github.com/shirou/gopsutil/v3/mem"
+	"github.com/rs/cors"
 )
 
 type Metrics struct {
@@ -34,7 +35,14 @@ func main() {
 	http.HandleFunc("/history", historyHandler) // register HTTP handler for /history endpoint
 	fmt.Println("Starting server on :8080...")
 	//start HTTP server on port 8080
-	err:= http.ListenAndServe(":8080", nil)
+	c := cors.New(cors.Options{
+	AllowedOrigins: []string{"http://localhost:3000"},
+	AllowCredentials: true,
+	})
+
+		handler := c.Handler(http.DefaultServeMux)
+
+	err := http.ListenAndServe(":8080", handler)
 	if err!=nil{
 		fmt.Println("Error starting server:", err)
 	}
