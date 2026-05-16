@@ -1,0 +1,50 @@
+services:
+
+  postgres:
+    image: postgres:17
+
+    container_name: metrics-postgres
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: metricsdb
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+
+    container_name: metrics-backend
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      - postgres
+
+    environment:
+                DB_HOST: postgres
+                DB_USER: postgres
+                DB_PASSWORD: postgres
+                DB_NAME: metricsdb
+                DB_PORT: 5432
+
+
+  frontend:
+    build: ./frontend
+
+    container_name: metrics-frontend
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

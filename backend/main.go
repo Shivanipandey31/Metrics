@@ -11,6 +11,7 @@ import (
     "github.com/shirou/gopsutil/v3/cpu"
     "github.com/shirou/gopsutil/v3/mem"
 	"github.com/rs/cors"
+	"os"
 )
 
 type Metrics struct {
@@ -49,7 +50,20 @@ func main() {
 }
 
 func connectDB() {
-	connStr := "user=postgres password=7080 dbname=metricsdb sslmode=disable"
+	dbHost := os.Getenv("DB_HOST")
+	dbUser := os.Getenv("DB_USER")
+	dbPassword := os.Getenv("DB_PASSWORD")
+	dbName := os.Getenv("DB_NAME")
+	dbPort := os.Getenv("DB_PORT")
+
+	connStr := fmt.Sprintf(
+		"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable",
+	    dbHost,
+	    dbUser,
+	    dbPassword,
+	    dbName,
+	    dbPort,
+)
 	var err error
 
 	// Open database connection
