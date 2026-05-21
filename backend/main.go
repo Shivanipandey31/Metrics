@@ -34,7 +34,6 @@ func main() {
 
 	http.HandleFunc("/metrics" , metricsHandler) // register HTTP handler for /metrics endpoint
 	http.HandleFunc("/history", historyHandler) // register HTTP handler for /history endpoint
-	fmt.Println("Starting server on :8080...")
 	//start HTTP server on port 8080
 	c := cors.New(cors.Options{
 	AllowedOrigins: []string{"http://localhost:3000"},
@@ -43,10 +42,19 @@ func main() {
 
 		handler := c.Handler(http.DefaultServeMux)
 
-	err := http.ListenAndServe(":8080", handler)
-	if err!=nil{
-		fmt.Println("Error starting server:", err)
-	}
+	port := os.Getenv("PORT")
+
+if port == "" {
+	port = "8080"
+}
+
+fmt.Println("Starting server on port:", port)
+
+err := http.ListenAndServe(":"+port, handler)
+
+if err != nil {
+	fmt.Println("Error starting server:", err)
+}
 }
 
 func connectDB() {
