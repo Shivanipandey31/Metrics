@@ -14,10 +14,10 @@ export default function Home() {
 
   async function fetchMetrics() {
     try {
-      const metricsRes = await fetch("http://localhost:8080/metrics");
+      const metricsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/metrics`);
       const metricsData = await metricsRes.json();
 
-      const historyRes = await fetch("http://localhost:8080/history");
+      const historyRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/history`);
       const historyData = await historyRes.json();
 
       setMetrics(metricsData);
