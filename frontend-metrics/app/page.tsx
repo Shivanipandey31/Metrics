@@ -1,7 +1,6 @@
 "use client";
-
 import { useEffect, useState } from "react";
-
+// Define the Metrics interface to type the data we expect from the API
 interface Metrics {
   cpu: number;
   memory: number;
